@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Student Copilot – Lê Lai (Khối 4)</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    margin: 0;
+    background: linear-gradient(to bottom right, #e6f7ff, #fff9e6);
+    color: #222;
+  }
+  header {
+    background: linear-gradient(90deg, #0077ff, #ffeb3b);
+    color: #fff;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+  header img {
+    width: 60px;
+    border-radius: 12px;
+    border: 2px solid white;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 20px;
+  }
+  .container {
+    max-width: 1000px;
+    margin: 20px auto;
+    background: #fff;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+  h2 {
+    color: #0066cc;
+    border-bottom: 2px solid #ffcc00;
+    display: inline-block;
+    padding-bottom: 4px;
+  }
+  button {
+    background: #0077ff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    cursor: pointer;
+  }
+  button:hover { background: #005dc0; }
+  .output {
+    background: #f9f9f9;
+    border: 1px dashed #ccc;
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 10px;
+    white-space: pre-wrap;
+  }
+  input, select {
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+  }
+  footer {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 30px;
+    padding: 15px;
+    color: #555;
+  }
+</style>
+</head>
+
+<body>
+<header>
+  <img src="https://upload.wikimedia.org/wikipedia/commons/1/1f/Primary_school_icon.svg" alt="logo">
+  <div>
+    <h1>AI Student Copilot – Lê Lai</h1>
+    <div>Trường Tiểu học Lê Lai – Thành phố Đà Nẵng</div>
+  </div>
+</header>
+
+<div class="container">
+  <h2>📘 Chọn Unit và làm bài</h2>
+  <label>Chọn Unit:</label>
+  <select id="unitSelect">
+    <option value="unit1">Unit 1 – My Friends</option>
+    <option value="unit2">Unit 2 – My School</option>
+    <option value="unit3">Unit 3 – My Family</option>
+    <option value="unit4">Unit 4 – My Hobbies</option>
+    <option value="unit5">Unit 5 – Things I Can Do</option>
+  </select>
+  <button onclick="generateQuiz()">Tạo bài tập</button>
+
+  <div id="quizArea" class="output"></div>
+  <button id="checkBtn" style="display:none;" onclick="checkAnswers()">Xem kết quả</button>
+</div>
+
+<footer>
+🌟 AI Student Copilot – Lê Lai (Khối 4) 🌟 <br/>
+Trường Tiểu học Lê Lai – Thành phố Đà Nẵng © 2025
+</footer>
+
+<script>
+const questionBank = {
+  unit1: [
+    {q:"Hello, I’m Mai. I’m from ________.",options:["Vietnam","America","Japan","Malaysia"],answer:"Vietnam"},
+    {q:"We have many ________ in class.",options:["friend","friends","from","country"],answer:"friends"},
+    {q:"I have English ______ Tuesday.",options:["in","on","at","to"],answer:"on"},
+    {q:"Choose the odd one out: Malaysia, America, Japan, Vietnamese",options:["Malaysia","America","Japan","Vietnamese"],answer:"Vietnamese"},
+    {q:"Where is Akiko from? – She’s from ________.",options:["Japan","England","Singapore","China"],answer:"Japan"}
+  ],
+  unit2: [
+    {q:"This is my ________.",options:["classroom","school","library","teacher"],answer:"classroom"},
+    {q:"Where’s your school?",options:["It’s in Hai Chau District","I’m ten","It’s big","He’s fine"],answer:"It’s in Hai Chau District"},
+    {q:"How many students are there in your class?",options:["Thirty-five","She’s nine","I like English","On Monday"],answer:"Thirty-five"},
+    {q:"Find the odd one out: pencil, ruler, rubber, classroom",options:["pencil","ruler","rubber","classroom"],answer:"classroom"},
+    {q:"What do you have on Monday?",options:["I have Maths and English","I’m fine","He’s tall","It’s sunny"],answer:"I have Maths and English"}
+  ],
+  unit3: [
+    {q:"This is my ________.",options:["father","school","book","pen"],answer:"father"},
+    {q:"How many people are there in your family?",options:["Four","I’m fine","It’s small","On Tuesday"],answer:"Four"},
+    {q:"Who’s she? – She’s my ________.",options:["mother","friend","teacher","brother"],answer:"mother"},
+    {q:"Choose the odd one out: father, mother, friend, sister",options:["father","mother","friend","sister"],answer:"friend"},
+    {q:"I love my ________.",options:["family","pen","school","dog"],answer:"family"}
+  ]
+};
+
+let currentQuestions = [];
+
+function generateQuiz(){
+  const unit = document.getElementById("unitSelect").value;
+  const questions = questionBank[unit];
+  if(!questions){ alert("Unit chưa có dữ liệu!"); return;}
+  currentQuestions = questions;
+  let html = "";
+  questions.forEach((q,i)=>{
+    html += `${i+1}. ${q.q}<br>`;
+    q.options.forEach(opt=>{
+      html += `<label><input type="radio" name="q${i}" value="${opt}"> ${opt}</label><br>`;
+    });
+    html += "<br>";
+  });
+  document.getElementById("quizArea").innerHTML = html;
+  document.getElementById("checkBtn").style.display = "inline-block";
+}
+
+function checkAnswers(){
+  if(!currentQuestions.length){alert("Hãy tạo bài trước nhé!");return;}
+  let score = 0;
+  currentQuestions.forEach((q,i)=>{
+    const chosen = document.querySelector(`input[name='q${i}']:checked`);
+    if(chosen && chosen.value === q.answer){score++;}
+  });
+  const total = currentQuestions.length;
+  const percent = Math.round((score/total)*100);
+  let msg = `✅ Kết quả của bạn: ${score}/${total} (${percent}%)\n\n`;
+  currentQuestions.forEach((q,i)=>{
+    const chosen = document.querySelector(`input[name='q${i}']:checked`);
+    const answer = chosen ? chosen.value : "(chưa chọn)";
+    msg += `${i+1}. ${q.q}\n→ Bạn chọn: ${answer}\n→ Đáp án đúng: ${q.answer}\n\n`;
+  });
+  alert(msg);
+}
+</script>
+</body>
+</html>
